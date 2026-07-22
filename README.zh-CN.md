@@ -14,7 +14,7 @@
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/aitoearn/we-mp-rss/releases) 下载安装包（macOS `.dmg` / Windows `.exe`）
+1. 从 [Releases](https://github.com/aitoearn/wecollect-pc/releases) 下载安装包（macOS `.dmg` / Windows `.exe`）
 2. 安装并启动 **WeCollect**
 3. **无需登录账号**；进入「微信状态」完成扫码授权后即可添加订阅
 
@@ -33,7 +33,7 @@ python scripts/build_electron.py
 
 基于开源项目 [rachelos/we-mp-rss](https://github.com/rachelos/we-mp-rss) 二次开发，在公众号采集与 RSS 能力之上增加 Electron 桌面壳、免登体验、可配置导出目录、Markdown 图片本地化等。感谢原作者与社区贡献者。
 
-本仓库产品名为 **WeCollect**（界面与安装包显示名）；上游/仓库名仍可能出现 `we-mp-rss` / WeRSS。
+本仓库为 [aitoearn/wecollect-pc](https://github.com/aitoearn/wecollect-pc)，产品名 **WeCollect**；上游开源项目为 `rachelos/we-mp-rss`。
 
 ## 功能特性
 
@@ -106,8 +106,8 @@ python scripts/build_electron.py
 ### 桌面版开发
 
 ```bash
-git clone https://github.com/aitoearn/we-mp-rss.git
-cd we-mp-rss
+git clone https://github.com/aitoearn/wecollect-pc.git
+cd wecollect-pc
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
@@ -136,8 +136,8 @@ python scripts/build_electron.py --skip-frontend # 仅后端 + Electron
 环境：Python >= 3.13.1，Node >= 20
 
 ```bash
-git clone https://github.com/aitoearn/we-mp-rss.git
-cd we-mp-rss
+git clone https://github.com/aitoearn/wecollect-pc.git
+cd wecollect-pc
 pip install -r requirements.txt
 cp config.example.yaml config.yaml
 python main.py -job True -init True
@@ -180,7 +180,7 @@ npm run dev
 ## 常见问题
 
 - **如何升级桌面版？**  
-  到 [Releases](https://github.com/aitoearn/we-mp-rss/releases) 下载新安装包覆盖安装；应用内无检查更新入口。
+  到 [Releases](https://github.com/aitoearn/wecollect-pc/releases) 下载新安装包覆盖安装；应用内无检查更新入口。
 
 - **导出文件在哪？**  
   默认在数据目录 `data/docs/{公众号ID}/`，或 `export_prefs.json` / 导出时自选路径。

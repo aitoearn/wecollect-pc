@@ -14,7 +14,7 @@
 
 ## Quick Start
 
-1. Download the installer from [Releases](https://github.com/aitoearn/we-mp-rss/releases) (macOS `.dmg` / Windows `.exe`)
+1. Download the installer from [Releases](https://github.com/aitoearn/wecollect-pc/releases) (macOS `.dmg` / Windows `.exe`)
 2. Install and launch **WeCollect**
 3. **No account login required** — open WeChat Status, complete QR authorization, then add subscriptions
 
@@ -33,7 +33,7 @@ python scripts/build_electron.py
 
 This project is a fork of [rachelos/we-mp-rss](https://github.com/rachelos/we-mp-rss). On top of RSS and scraping, it adds an Electron desktop shell, desktop no-auth UX, configurable export directories, Markdown image localization, and more. Thanks to the original author and contributors.
 
-The product name is **WeCollect** (UI and installer). The upstream/repo may still use `we-mp-rss` / WeRSS.
+This repository is [aitoearn/wecollect-pc](https://github.com/aitoearn/wecollect-pc); the product name is **WeCollect**. Upstream open-source project: `rachelos/we-mp-rss`.
 
 ## Features
 
@@ -106,8 +106,8 @@ Or set `export.default_dir` in `config.yaml`, or `WERSS_EXPORT_DIR`.
 ### Desktop development
 
 ```bash
-git clone https://github.com/aitoearn/we-mp-rss.git
-cd we-mp-rss
+git clone https://github.com/aitoearn/wecollect-pc.git
+cd wecollect-pc
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
@@ -135,8 +135,8 @@ Artifacts land in `electron/dist/` and can be published to GitHub Releases via C
 Requires Python >= 3.13.1 and Node >= 20.
 
 ```bash
-git clone https://github.com/aitoearn/we-mp-rss.git
-cd we-mp-rss
+git clone https://github.com/aitoearn/wecollect-pc.git
+cd wecollect-pc
 pip install -r requirements.txt
 cp config.example.yaml config.yaml
 python main.py -job True -init True
@@ -179,7 +179,7 @@ Global or per-account rules: remove nodes by ID / Class / CSS selector / attribu
 ## FAQ
 
 - **How do I upgrade?**  
-  Download a new installer from [Releases](https://github.com/aitoearn/we-mp-rss/releases). There is no in-app updater.
+  Download a new installer from [Releases](https://github.com/aitoearn/wecollect-pc/releases). There is no in-app updater.
 
 - **Where are exports?**  
   Default: `data/docs/{account-id}/` under the data directory, or paths from `export_prefs.json` / the folder picker.

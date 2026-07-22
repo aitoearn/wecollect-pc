@@ -3,10 +3,10 @@
   "version": "1.0.1",
   "description": "WeCollect 微信公众号订阅助手 - 桌面版",
   "main": "main.js",
-  "homepage": "https://github.com/aitoearn/we-mp-rss",
+  "homepage": "https://github.com/aitoearn/wecollect-pc",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aitoearn/we-mp-rss.git"
+    "url": "https://github.com/aitoearn/wecollect-pc.git"
   },
   "scripts": {
     "start": "electron . --dev",
