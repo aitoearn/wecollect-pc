@@ -1,0 +1,36 @@
+{
+  "name": "we-mp-rss-desktop",
+  "version": "1.0.1",
+  "description": "WeCollect 微信公众号订阅助手 - 桌面版",
+  "main": "main.js",
+  "homepage": "https://github.com/aitoearn/we-mp-rss",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aitoearn/we-mp-rss.git"
+  },
+  "scripts": {
+    "start": "electron . --dev",
+    "dev": "electron . --dev",
+    "build": "electron-builder --config electron-builder.yml",
+    "build:mac": "electron-builder --mac --config electron-builder.yml",
+    "build:win": "electron-builder --win --config electron-builder.yml",
+    "build:linux": "electron-builder --linux --config electron-builder.yml",
+    "stage-release-assets": "node ../scripts/electron/stage-release-assets.mjs --dist-dir dist"
+  },
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1"
+  },
+  "keywords": [
+    "werss",
+    "wechat",
+    "rss",
+    "electron"
+  ],
+  "author": "aitoearn",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.15.3",
+    "electron-builder-squirrel-windows": "^26.15.3"
+  }
+}

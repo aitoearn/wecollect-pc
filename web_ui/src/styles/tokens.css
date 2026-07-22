@@ -1,0 +1,85 @@
+:root {
+  /* AppShell */
+  --werss-header-height: 0px; /* 不再使用水平主导航顶栏；若保留品牌条则改为 40px */
+  --werss-rail-width: 64px;
+  --werss-window-min-width: 960px;
+
+  /* 颜色语义 */
+  --werss-page-bg: #F8F8F8;
+  --werss-surface: #FFFFFF;
+  --werss-surface-muted: #F8F8F8;
+  --werss-surface-strong: rgb(var(--gray-10));
+  --werss-border: #E5E6EB;
+  --werss-border-nav: #EEEEEE;
+  --werss-border-strong: var(--color-border-3);
+  --werss-text: #111111;
+  --werss-text-secondary: #86909C;
+  --werss-text-muted: var(--color-text-3);
+  --werss-text-on-strong: rgb(var(--gray-1));
+  --werss-primary: #265BD7;
+  --werss-primary-hover: #1F4DB8;
+  --werss-primary-soft: #E8F0FE;
+  --werss-wechat: #07c160;
+  --werss-wechat-soft: rgba(7, 193, 96, 0.1);
+  --werss-warning: rgb(var(--orange-6));
+  --werss-danger: rgb(var(--red-6));
+  --werss-focus-ring: rgba(var(--primary-6), 0.24);
+
+  /* Arco 主色阶覆盖（供 rgb(var(--primary-N)) 与组件主题使用） */
+  --primary-6: 38, 91, 215;
+  --primary-7: 31, 77, 184;
+
+  /* Typography（排版） */
+  --werss-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --werss-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --werss-font-size-xs: 12px;
+  --werss-font-size-sm: 13px;
+  --werss-font-size-md: 14px;
+  --werss-font-size-lg: 16px;
+  --werss-font-size-xl: 20px;
+  --werss-line-height-tight: 1.25;
+  --werss-line-height-normal: 1.5;
+  --werss-font-weight-medium: 500;
+  --werss-font-weight-semibold: 600;
+
+  /* 间距 */
+  --werss-space-1: 4px;
+  --werss-space-2: 8px;
+  --werss-space-3: 12px;
+  --werss-space-4: 16px;
+  --werss-space-5: 20px;
+  --werss-space-6: 24px;
+  --werss-space-8: 32px;
+
+  /* 圆角与阴影 */
+  --werss-radius-sm: 4px;
+  --werss-radius-control: 8px;
+  --werss-radius-card: 12px;
+  --werss-radius-md: var(--werss-radius-control);
+  --werss-radius-lg: var(--werss-radius-card);
+  --werss-shadow-sm: 0 1px 2px rgba(var(--gray-10), 0.08);
+  --werss-shadow-md: 0 8px 24px rgba(var(--gray-10), 0.12);
+
+  /* 层级 */
+  --werss-z-header: 100;
+  --werss-z-overlay: 1000;
+
+  /* 动效 */
+  --werss-duration-fast: 120ms;
+  --werss-duration-normal: 200ms;
+  --werss-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 兼容尚未迁移的页面 */
+  --primary-color: var(--werss-primary);
+  --success-color: var(--werss-wechat);
+  --warning-color: var(--werss-warning);
+  --danger-color: var(--werss-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --werss-duration-fast: 0ms;
+    --werss-duration-normal: 0ms;
+  }
+}

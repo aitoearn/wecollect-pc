@@ -1,0 +1,281 @@
+name: Release Electron
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (e.g., v1.0.0)"
+        required: true
+        default: "v1.0.0"
+      source_ref:
+        description: "Git ref to build from"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=8192
+
+jobs:
+  prepare_release:
+    name: Prepare GitHub release
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.source_ref || github.ref }}
+
+      - name: Ensure GitHub release exists
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.version || github.ref_name }}"
+          TARGET_REF="${{ github.event.inputs.source_ref || github.sha }}"
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+
+          if [[ "$TAG" == *-* ]]; then
+            echo "::error::Stable release does not accept prerelease tag: $TAG"
+            exit 1
+          fi
+
+          {
+            echo "## WeCollect ${TAG}"
+            echo
+            echo "### Desktop"
+            echo "- 安装包见本 Release Assets"
+          } > "$NOTES_FILE"
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "WeCollect $TAG" \
+              --notes-file "$NOTES_FILE"
+            echo "Release $TAG already exists; notes refreshed"
+            exit 0
+          fi
+
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$TARGET_REF" \
+            --title "WeCollect $TAG" \
+            --notes-file "$NOTES_FILE" \
+            --draft
+
+  build:
+    name: Build Electron ${{ matrix.name }}
+    needs: prepare_release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-15
+            target: aarch64-apple-darwin
+            host_platform: darwin
+            arch: arm64
+            feed: darwin-arm64
+            builder_args: --mac --arm64
+            name: macOS-arm64
+          - platform: macos-13
+            target: x86_64-apple-darwin
+            host_platform: darwin
+            arch: x64
+            feed: darwin-x64
+            builder_args: --mac --x64
+            name: macOS-x64
+          - platform: windows-2022
+            target: x86_64-pc-windows-msvc
+            host_platform: win32
+            arch: x64
+            feed: win32-x64
+            builder_args: --win --x64
+            name: Windows-x64
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.source_ref || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            electron/package-lock.json
+            web_ui/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install frontend dependencies
+        working-directory: web_ui
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: web_ui
+        run: npm run build
+
+      - name: Sync static assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf static/assets
+          mkdir -p static
+          cp -R web_ui/dist/* static/
+
+      - name: Install Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build Python backend with PyInstaller
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/build_electron.py --skip-frontend --skip-electron
+
+      - name: Install Electron dependencies
+        working-directory: electron
+        run: npm ci
+
+      - name: Build Electron installers
+        working-directory: electron
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          set -euo pipefail
+          npx electron-builder ${{ matrix.builder_args }} --config electron-builder.yml --publish never
+          echo "electron-builder output files:"
+          find dist -type f | sort
+
+      - name: Stage Electron release assets
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          node scripts/electron/stage-release-assets.mjs \
+            --dist-dir electron/dist \
+            --out-dir "release-assets/${{ matrix.target }}" \
+            --target-triple "${{ matrix.target }}" \
+            --version "$RELEASE_TAG"
+          find "release-assets/${{ matrix.target }}" -maxdepth 1 -type f | sort
+
+      - name: Upload staged release assets artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets-${{ matrix.target }}
+          path: release-assets
+          if-no-files-found: error
+          retention-days: 7
+
+  publish_release_assets:
+    name: Publish Electron release assets
+    needs: build
+    if: needs.build.result == 'success'
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.source_ref || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download staged release assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-assets-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Inspect Electron release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          assets=()
+          while IFS= read -r asset; do
+            [ -n "$asset" ] || continue
+            assets+=("$asset")
+          done < <(find "release-assets" -type f | sort)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "No staged Electron release assets found" >&2
+            exit 1
+          fi
+          printf 'Downloaded Electron release assets:\n'
+          printf ' - %s\n' "${assets[@]}"
+          if find "release-assets" -type f \( -name "*.app.tar.gz" -o -name "*.sig" -o -name "latest.json" -o -name "latest.yml" -o -name "latest-mac.yml" -o -name "*.blockmap" \) | grep -q .; then
+            echo "::error::Legacy updater assets must not be published"
+            find "release-assets" -type f \( -name "*.app.tar.gz" -o -name "*.sig" -o -name "latest.json" -o -name "latest.yml" -o -name "latest-mac.yml" -o -name "*.blockmap" \) | sort
+            exit 1
+          fi
+
+      - name: Prepare GitHub release upload assets
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.version || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/electron/prepare-github-release-assets.mjs \
+            --assets-dir release-assets \
+            --out-dir release-github-assets \
+            --version "$RELEASE_TAG"
+
+      - name: Upload Electron assets to GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.version || github.ref_name }}"
+          assets=()
+          while IFS= read -r -d '' asset; do
+            assets+=("$asset")
+          done < <(find "release-github-assets" -type f -print0 | sort -z)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "No prepared GitHub release assets found" >&2
+            exit 1
+          fi
+          printf 'Uploading GitHub release assets:\n'
+          printf ' - %s\n' "${assets[@]}"
+          gh release upload "$TAG" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
+
+      - name: Publish GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.inputs.version || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release edit "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft=false \
+            --latest

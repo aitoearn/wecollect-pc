@@ -1,0 +1,61 @@
+appId: com.aitoearn.werss
+productName: WeCollect
+copyright: Copyright © 2026
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - main.js
+  - preload.js
+  - afterPack.js
+  - package.json
+  - node_modules/electron-squirrel-startup/**/*
+
+afterPack: ./afterPack.js
+
+extraResources:
+  - from: ../resources/backend/werss-gui
+    to: backend/werss-gui
+  - from: ../config.example.yaml
+    to: config.example.yaml
+
+# 发版说明：
+# - mac：dmg + zip；win：squirrel + nsis；资产经 scripts/electron/stage-release-assets.mjs 暂存后上传 GitHub Release
+# - 应用内检查更新已移除，安装包仅通过 GitHub Release 分发
+
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.productivity
+  identity: null
+
+dmg:
+  writeUpdateInfo: false
+  format: UDZO
+  sign: false
+
+win:
+  target:
+    - target: squirrel
+      arch:
+        - x64
+    - target: nsis
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  # 避免与 Squirrel Setup 同名冲突
+  artifactName: ${productName}-Setup-${version}-nsis.${ext}
+
+linux:
+  target:
+    - AppImage
+  category: Network
+  maintainer: aitoearn

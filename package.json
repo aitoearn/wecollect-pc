@@ -1,0 +1,15 @@
+{
+  "name": "wecollect",
+  "private": true,
+  "version": "1.0.1",
+  "description": "WeCollect 仓库根脚本（Electron 发版）",
+  "type": "module",
+  "scripts": {
+    "electron:stage-release-assets": "node scripts/electron/stage-release-assets.mjs",
+    "electron:prepare-github-release-assets": "node scripts/electron/prepare-github-release-assets.mjs",
+    "test:electron-release": "node --test scripts/electron/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

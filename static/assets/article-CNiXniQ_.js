@@ -1,0 +1,1 @@
+import{r as e}from"./index-Cv4OoJd8.js";export{e as getArticles};
